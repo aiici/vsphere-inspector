@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  vsphere-inspector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vsphere-inspector
+    ports:
+      - "5050:5050"
+    volumes:
+      # 持久化配置和日志
+      - ./config:/app/config
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+      # 挂载报告模板（如果有）
+      - ./templates:/app/templates:ro
+    environment:
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5050
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ENABLE_AUTH=${ENABLE_AUTH:-false}
+      # vCenter 配置（可选，也可通过配置文件）
+      - VCENTER_HOST=${VCENTER_HOST:-}
+      - VCENTER_PORT=${VCENTER_PORT:-443}
+      - VCENTER_USERNAME=${VCENTER_USERNAME:-}
+      - VCENTER_PASSWORD=${VCENTER_PASSWORD:-}
+      - VCENTER_VERIFY_SSL=${VCENTER_VERIFY_SSL:-true}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5050/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    networks:
+      - vsphere-network
+
+  # 可选：添加日志收集服务
+  # log-collector:
+  #   image: fluent/fluentd:v1.16-1
+  #   volumes:
+  #     - ./fluentd/conf:/fluentd/etc
+  #     - ./logs:/app/logs
+  #   networks:
+  #     - vsphere-network
+
+networks:
+  vsphere-network:
+    driver: bridge
+
+volumes:
+  config:
+  logs:
+  reports:

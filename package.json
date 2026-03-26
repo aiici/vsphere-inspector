@@ -1,0 +1,15 @@
+{
+  "name": "vsphere-inspector",
+  "version": "1.0.0",
+  "description": "vSphere AI 巡检系统 - Word 报告生成",
+  "main": "gen_report.js",
+  "scripts": {
+    "generate": "node gen_report.js"
+  },
+  "keywords": ["vmware", "vsphere", "inspection", "report"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "docx": "^8.2.2"
+  }
+}
